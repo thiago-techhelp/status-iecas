@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status dos serviços · IECAS e RaizNexo</title>
+<meta name="description" content="Situação em tempo real dos serviços da IECAS e do RaizNexo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%2316a34a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1c1c1a; --muted: #6b6b66; --line: #e6e5e0;
+    --up: #16a34a; --up-soft: #dcfce7; --deg: #d97706; --deg-soft: #fef3c7;
+    --down: #dc2626; --down-soft: #fee2e2; --none: #e4e4e0; --maint: #2563eb; --maint-soft: #dbeafe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1d1d1b; --text: #ecebe6; --muted: #9a9a93; --line: #2e2e2b;
+      --up-soft: #12301d; --deg-soft: #3a2a0c; --down-soft: #3b1414; --none: #33332f; --maint-soft: #15264a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .banner { border-radius: 12px; padding: 18px 20px; font-weight: 600; font-size: 17px; display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .banner.up { background: var(--up-soft); color: var(--up); }
+  .banner.degraded { background: var(--deg-soft); color: var(--deg); }
+  .banner.down { background: var(--down-soft); color: var(--down); }
+  .banner.loading { background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex: none; }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .svc { padding: 16px 20px; border-top: 1px solid var(--line); }
+  .svc:first-child { border-top: 0; }
+  .svc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .svc-name { font-weight: 600; }
+  .pill { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .pill .dot { width: 8px; height: 8px; }
+  .pill.up { color: var(--up); } .pill.degraded { color: var(--deg); } .pill.down { color: var(--down); }
+  .bars { display: flex; gap: 2px; margin-top: 12px; height: 30px; }
+  .bar { flex: 1; border-radius: 2px; background: var(--none); min-width: 2px; }
+  .bar.up { background: var(--up); } .bar.degraded { background: var(--deg); } .bar.down { background: var(--down); }
+  .bars-legend { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .incident { padding: 16px 20px; border-top: 1px solid var(--line); }
+  .incident:first-child { border-top: 0; }
+  .incident h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; }
+  .tag.open { background: var(--down-soft); color: var(--down); }
+  .tag.closed { background: var(--up-soft); color: var(--up); }
+  .tag.maint { background: var(--maint-soft); color: var(--maint); }
+  .update { margin-top: 8px; font-size: 14px; }
+  .update time { color: var(--muted); font-size: 12px; display: block; }
+  .empty { padding: 18px 20px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+  footer a { color: inherit; }
+  .tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; display: none; z-index: 9; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Status dos serviços</h1>
+    <p>IECAS e RaizNexo</p>
+  </header>
+
+  <div id="banner" class="banner loading"><span class="dot"></span><span>Carregando…</span></div>
+  <section id="active"></section>
+  <div id="groups"></div>
+
+  <section>
+    <h2>Incidentes dos últimos 30 dias</h2>
+    <div class="card" id="history"><div class="empty">Carregando…</div></div>
+  </section>
+
+  <footer>
+    <p id="updated">&nbsp;</p>
+    <p>Os serviços são verificados a cada 5 minutos, de fora dos nossos servidores.<br>
+    Precisa de ajuda? Escreva para <a href="mailto:contato@iecas.org">contato@iecas.org</a>.</p>
+  </footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA_URL = location.hostname === 'localhost' ? 'data/' : 'https://raw.githubusercontent.com/thiago-techhelp/status-iecas/data/';
+const DAYS = 90;
+const LABEL = { up: 'Funcionando', degraded: 'Instável', down: 'Fora do ar' };
+const tz = { timeZone: 'America/Sao_Paulo' };
+const fmtDateTime = (iso) => new Date(iso).toLocaleString('pt-BR', { ...tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtDay = (key) => new Date(key + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+
+async function load(name) {
+  const res = await fetch(DATA_URL + name + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+  if (!res.ok) throw new Error(name);
+  return res.json();
+}
+
+function dayKeys() {
+  const keys = [];
+  const fmt = new Intl.DateTimeFormat('en-CA', tz);
+  for (let i = DAYS - 1; i >= 0; i--) keys.push(fmt.format(new Date(Date.now() - i * 86400000)));
+  return keys;
+}
+
+function dayState(d) {
+  if (!d || !d.n) return null;
+  const pct = 100 * (d.n - d.down) / d.n;
+  if (d.down / d.n > 0.05) return { cls: 'down', pct };
+  if (d.down > 0 || d.degraded / d.n > 0.1) return { cls: 'degraded', pct };
+  return { cls: 'up', pct };
+}
+
+function render(services, status, history, incidents) {
+  const all = services.groups.flatMap((g) => g.services);
+  const states = all.map((s) => status.services[s.id]?.status ?? 'up');
+  const down = all.filter((s, i) => states[i] === 'down').map((s) => s.name);
+  const deg = all.filter((s, i) => states[i] === 'degraded').map((s) => s.name);
+  const banner = document.getElementById('banner');
+  if (down.length) { banner.className = 'banner down'; banner.lastChild.textContent = 'Fora do ar: ' + down.join(', '); }
+  else if (deg.length) { banner.className = 'banner degraded'; banner.lastChild.textContent = 'Instabilidade em: ' + deg.join(', '); }
+  else { banner.className = 'banner up'; banner.lastChild.textContent = 'Todos os serviços estão funcionando'; }
+
+  const keys = dayKeys();
+  document.getElementById('groups').innerHTML = services.groups.map((g) => `
+    <section><h2>${esc(g.name)}</h2><div class="card">${g.services.map((s) => {
+      const st = status.services[s.id]?.status ?? 'up';
+      const h = history[s.id] ?? {};
+      let n = 0, dn = 0;
+      const bars = keys.map((k) => {
+        const d = h[k];
+        if (d) { n += d.n; dn += d.down; }
+        const ds = dayState(d);
+        const tip = ds ? `${fmtDay(k)} · ${ds.pct.toFixed(2).replace('.', ',')}% no ar` : `${fmtDay(k)} · sem dados`;
+        return `<div class="bar ${ds ? ds.cls : ''}" data-tip="${esc(tip)}"></div>`;
+      }).join('');
+      const up = n ? (100 * (n - dn) / n).toFixed(2).replace('.', ',') + '% no ar' : 'sem dados ainda';
+      return `<div class="svc"><div class="svc-head"><span class="svc-name">${esc(s.name)}</span>
+        <span class="pill ${st}"><span class="dot"></span>${LABEL[st]}</span></div>
+        <div class="bars">${bars}</div>
+        <div class="bars-legend"><span>${DAYS} dias atrás</span><span>${up}</span><span>Hoje</span></div></div>`;
+    }).join('')}</div></section>`).join('');
+
+  const incidentHtml = (it) => `<div class="incident"><h3>${esc(it.title)}
+      ${it.maintenance ? '<span class="tag maint">Manutenção</span>' : ''}
+      <span class="tag ${it.state}">${it.state === 'open' ? 'Em andamento' : 'Resolvido'}</span></h3>
+      ${[...it.updates].reverse().filter((u) => u.text).map((u) => `<div class="update"><time>${fmtDateTime(u.at)}</time>${md(u.text)}</div>`).join('')}</div>`;
+  const open = incidents.filter((i) => i.state === 'open');
+  document.getElementById('active').innerHTML = open.length ? `<h2>Em andamento</h2><div class="card">${open.map(incidentHtml).join('')}</div>` : '';
+  const closed = incidents.filter((i) => i.state === 'closed');
+  document.getElementById('history').innerHTML = closed.length ? closed.map(incidentHtml).join('') : '<div class="empty">Nenhum incidente nos últimos 30 dias.</div>';
+
+  document.getElementById('updated').textContent = 'Última verificação: ' + fmtDateTime(status.updated);
+}
+
+async function refresh() {
+  try {
+    const [services, status, history, incidents] = await Promise.all([
+      load('services.json'), load('status.json'), load('history.json'), load('incidents.json').catch(() => []),
+    ]);
+    render(services, status, history, incidents);
+  } catch (e) {
+    const banner = document.getElementById('banner');
+    banner.className = 'banner loading';
+    banner.lastChild.textContent = 'Não foi possível carregar o status agora. Tente de novo em instantes.';
+  }
+}
+
+const tip = document.getElementById('tip');
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = 'block';
+  const r = t.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = (r.top - tip.offsetHeight - 6) + 'px';
+});
+
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>

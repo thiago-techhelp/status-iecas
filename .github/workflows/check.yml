@@ -1,0 +1,52 @@
+name: Verificar serviços
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: verificar
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar os dados (branch data)
+        run: |
+          if git ls-remote --exit-code origin data >/dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add data origin/data
+          else
+            mkdir data
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testar os serviços
+        run: node scripts/check.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Gravar os dados
+        working-directory: data
+        run: |
+          git config --global user.name "status-iecas"
+          git config --global user.email "status-iecas@users.noreply.github.com"
+          # Um único commit sempre (force push): o histórico fica nos JSON e nas issues,
+          # então a branch não cresce com uma versão a cada 5 minutos.
+          rm -rf .git
+          git init -q -b data
+          git add -A
+          git commit -qm "Verificação $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
