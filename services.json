@@ -18,6 +18,13 @@
         { "id": "iecas-aluno", "name": "Área do aluno", "url": "https://aluno.iecas.org/", "expect": [200, 302] },
         { "id": "iecas-admin", "name": "Painel administrativo", "url": "https://admin.iecas.org/", "expect": [200, 302] }
       ]
+    },
+    {
+      "name": "Outros sites",
+      "services": [
+        { "id": "terreiro-ancestral", "name": "Terreiro Ancestral", "url": "https://terreiroancestral.org/", "expect": [200] },
+        { "id": "olakiiwon", "name": "Olakiiwon", "url": "https://olakiiwon.com.br/", "expect": [200] }
+      ]
     }
   ]
 }
