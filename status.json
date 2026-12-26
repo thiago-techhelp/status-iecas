@@ -1,0 +1,93 @@
+{
+ "updated": "2026-12-26T18:22:14.110Z",
+ "services": {
+  "raiznexo-portal": {
+   "status": "up",
+   "code": 200,
+   "ms": 1172,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "raiznexo-app": {
+   "status": "up",
+   "code": 401,
+   "ms": 1121,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "raiznexo-site": {
+   "status": "up",
+   "code": 200,
+   "ms": 1696,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "raiznexo-demo": {
+   "status": "up",
+   "code": 200,
+   "ms": 1533,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "iecas-site": {
+   "status": "up",
+   "code": 200,
+   "ms": 1582,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "iecas-loja": {
+   "status": "up",
+   "code": 200,
+   "ms": 1646,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "iecas-cursos": {
+   "status": "up",
+   "code": 200,
+   "ms": 1800,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "iecas-aluno": {
+   "status": "up",
+   "code": 302,
+   "ms": 1681,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "iecas-admin": {
+   "status": "up",
+   "code": 200,
+   "ms": 1807,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T14:09:40.790Z"
+  },
+  "terreiro-ancestral": {
+   "status": "up",
+   "code": 200,
+   "ms": 1825,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T15:23:30.168Z"
+  },
+  "olakiiwon": {
+   "status": "up",
+   "code": 200,
+   "ms": 2415,
+   "error": null,
+   "fails": 0,
+   "since": "2026-12-12T15:23:30.168Z"
+  }
+ }
+}
