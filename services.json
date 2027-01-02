@@ -1,0 +1,109 @@
+{
+ "groups": [
+  {
+   "name": "RaizNexo",
+   "services": [
+    {
+     "id": "raiznexo-portal",
+     "name": "Portal RaizNexo",
+     "url": "https://portal.raiznexo.app.br/up",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "raiznexo-app",
+     "name": "Aplicativo RaizNexo",
+     "url": "https://portal.raiznexo.app.br/api/v1/me",
+     "expect": [
+      401
+     ]
+    },
+    {
+     "id": "raiznexo-site",
+     "name": "Site RaizNexo",
+     "url": "https://raiznexo.app.br/",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "raiznexo-demo",
+     "name": "Demonstração",
+     "url": "https://demo.raiznexo.app.br/up",
+     "expect": [
+      200
+     ]
+    }
+   ]
+  },
+  {
+   "name": "IECAS",
+   "services": [
+    {
+     "id": "iecas-site",
+     "name": "Site IECAS",
+     "url": "https://iecas.org/",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "iecas-loja",
+     "name": "Loja",
+     "url": "https://loja.iecas.org/",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "iecas-cursos",
+     "name": "Cursos",
+     "url": "https://cursos.iecas.org/",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "iecas-aluno",
+     "name": "Área do aluno",
+     "url": "https://aluno.iecas.org/",
+     "expect": [
+      200,
+      302
+     ]
+    },
+    {
+     "id": "iecas-admin",
+     "name": "Painel administrativo",
+     "url": "https://admin.iecas.org/",
+     "expect": [
+      200,
+      302
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Outros sites",
+   "services": [
+    {
+     "id": "terreiro-ancestral",
+     "name": "Terreiro Ancestral",
+     "url": "https://terreiroancestral.org/",
+     "expect": [
+      200
+     ]
+    },
+    {
+     "id": "olakiiwon",
+     "name": "Olakiiwon",
+     "url": "https://olakiiwon.com.br/",
+     "expect": [
+      200
+     ]
+    }
+   ]
+  }
+ ]
+}
